@@ -27,8 +27,8 @@ module "sg" {
       allowed_security_groups = ["public_sg"]
     }
     public_sg = {
-      ingress_ports_tcp = [22, 80]
-      allowed_cidr_blocks = [var.my_ip]
+      ingress_ports_tcp = [22, 80, 443]
+      allowed_cidr_blocks = ["0.0.0.0/0"]
       allowed_security_groups = ["ansible_sg"]
     }
   }

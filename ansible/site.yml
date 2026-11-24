@@ -11,11 +11,14 @@
       private: true
 
   tasks:
-    - name: Install Nginx and curl
+    - name: Install packages
       ansible.builtin.dnf:
         name:
           - nginx
           - curl-minimal
+          - certbot
+          - python3-certbot-nginx
+          - cronie
         state: present
 
     - name: Copy website
@@ -53,12 +56,17 @@
         enabled: true
         daemon_reload: true
 
+    - name: Check certificate
+      ansible.builtin.stat:
+        path: /etc/letsencrypt/live/isopenkoandrii.pp.ua/fullchain.pem
+      register: certificate
+
     - name: Configure Nginx
       ansible.builtin.copy:
         src: nginx.conf
         dest: /etc/nginx/nginx.conf
         mode: "0644"
-      notify: Reload Nginx
+      when: not certificate.stat.exists
 
     - name: Start Nginx
       ansible.builtin.service:
@@ -66,13 +74,40 @@
         state: started
         enabled: true
 
+    - name: Reload Nginx before certificate
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      when: not certificate.stat.exists
+
+    - name: Enable HTTPS
+      ansible.builtin.command:
+        argv:
+          - certbot
+          - --nginx
+          - -d
+          - isopenkoandrii.pp.ua
+          - --redirect
+          - --non-interactive
+          - --agree-tos
+          - --register-unsafely-without-email
+        creates: /etc/letsencrypt/live/isopenkoandrii.pp.ua/fullchain.pem
+
+    - name: Start cron
+      ansible.builtin.service:
+        name: crond
+        state: started
+        enabled: true
+
+    - name: Renew certificate
+      ansible.builtin.cron:
+        name: Renew website certificate
+        minute: "0"
+        hour: "3"
+        job: "certbot renew -q --deploy-hook 'systemctl reload nginx'"
+
   handlers:
     - name: Restart OAuth2 Proxy
       ansible.builtin.service:
         name: oauth2-proxy
         state: restarted
-
-    - name: Reload Nginx
-      ansible.builtin.service:
-        name: nginx
-        state: reloaded
