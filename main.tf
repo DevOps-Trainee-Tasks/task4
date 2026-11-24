@@ -22,9 +22,9 @@ module "sg" {
 
   security_groups = {
     ansible_sg = {
-      ingress_ports_tcp = []
+      ingress_ports_tcp = [22]
       allowed_cidr_blocks = []
-      allowed_security_groups = []
+      allowed_security_groups = ["public_sg"]
     }
     public_sg = {
       ingress_ports_tcp = [22, 80]
@@ -54,4 +54,11 @@ module "public_ec2" {
   security_group_id = module.sg.security_group_ids["public_sg"]
   key_name = var.ec2_key_pair_name
   name = "${local.project}-public"
+  private_ip = "10.0.0.10"
+}
+
+module "web_eip" {
+  source = "./modules/eip"
+
+  instance_id = module.public_ec2.instance_id
 }

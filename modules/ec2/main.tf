@@ -4,7 +4,8 @@ resource "aws_instance" "this" {
   subnet_id = var.subnet_id
   vpc_security_group_ids = [var.security_group_id]
   key_name = var.key_name
-
+  private_ip = var.private_ip
+  
   tags = {
     Name = var.name
   }

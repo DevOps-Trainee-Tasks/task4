@@ -21,3 +21,8 @@ variable "key_name" {
 variable "name" {
   type = string
 }
+
+variable "private_ip" {
+  type = string
+  default = null
+}
