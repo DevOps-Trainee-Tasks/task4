@@ -21,10 +21,37 @@ module "sg" {
   main_vpc_id = module.vpc.vpc_id
 
   security_groups = {
-    alb_sg = {
-      ingress_ports_tcp = [80]
-      allowed_cidr_blocks = [var.my_ip, "${module.vpc.nat_public_ip}/32"]
+    ansible_sg = {
+      ingress_ports_tcp = []
+      allowed_cidr_blocks = []
       allowed_security_groups = []
     }
+    public_sg = {
+      ingress_ports_tcp = [22, 80]
+      allowed_cidr_blocks = [var.my_ip]
+      allowed_security_groups = ["ansible_sg"]
     }
-    }
+  }
+}
+
+module "ansible_ec2" {
+  source = "./modules/ec2"
+
+  ami = local.ansible_ami
+  instance_type = local.instance_type
+  subnet_id = module.vpc.private_servers_subnet_ids[0]
+  security_group_id = module.sg.security_group_ids["ansible_sg"]
+  key_name = var.ec2_key_pair_name
+  name = "${local.project}-ansible"
+}
+
+module "public_ec2" {
+  source = "./modules/ec2"
+
+  ami = local.public_ami
+  instance_type = local.instance_type
+  subnet_id = module.vpc.public_subnet_ids[0]
+  security_group_id = module.sg.security_group_ids["public_sg"]
+  key_name = var.ec2_key_pair_name
+  name = "${local.project}-public"
+}

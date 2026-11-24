@@ -1,1 +1,2 @@
 my_ip = "ip/32"
+ec2_key_pair_name = "example"
