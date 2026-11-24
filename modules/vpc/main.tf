@@ -28,13 +28,3 @@ resource "aws_subnet" "private_servers_subnets" {
         Name = "${var.name_prefix}-private-servers-${count.index + 1}"
     }
 }
-
-resource "aws_subnet" "private_db_subnets" {
-  vpc_id = aws_vpc.main_vpc.id
-  count = length(var.private_db_subnets)
-  cidr_block = var.private_db_subnets[count.index]
-  availability_zone = var.available_zones_list[count.index % length(var.available_zones_list)]
-  tags = {
-      Name = "${var.name_prefix}-private-db-${count.index + 1}"
-  }
-}
