@@ -3,7 +3,7 @@ set -e
 
 cd "$(dirname "$0")"
 
-WEB_IP=$(terraform output -raw web_public_ip)
+WWEB_IP="54.88.188.191"
 ANSIBLE_IP=$(terraform output -raw ansible_private_ip)
 KEY="$HOME/Documents/task4-key.pem"
 

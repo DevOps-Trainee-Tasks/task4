@@ -56,9 +56,3 @@ module "public_ec2" {
   name = "${local.project}-public"
   private_ip = "10.0.0.10"
 }
-
-module "web_eip" {
-  source = "./modules/eip"
-
-  instance_id = module.public_ec2.instance_id
-}
