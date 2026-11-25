@@ -29,7 +29,7 @@ module "sg" {
       allowed_security_groups = ["public_sg"]
     }
     public_sg = {
-      ingress_ports_tcp = [22]
+      ingress_ports_tcp = [22, 80]
       allowed_cidr_blocks = ["0.0.0.0/0"]
       allowed_security_groups = ["ansible_sg"]
     }
@@ -51,6 +51,7 @@ module "ansible_ec2" {
   security_group_id = module.sg.security_group_ids["ansible_sg"]
   key_name = var.ec2_key_pair_name
   name = "${local.project}-ansible"
+  iam_instance_profile = "task4-ansible-secrets"
 }
 
 module "public_ec2" {
