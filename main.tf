@@ -56,9 +56,10 @@ module "ansible_ec2" {
 
 module "public_ec2" {
   source = "./modules/ec2"
+  depends_on = [module.vpc]
 
   ami = local.public_ami
-  instance_type = local.public_instance_type
+  instance_type = local.instance_type
   subnet_id = module.vpc.public_subnet_ids[0]
   security_group_id = module.sg.security_group_ids["public_sg"]
   key_name = var.ec2_key_pair_name
