@@ -29,7 +29,7 @@ module "sg" {
       allowed_security_groups = ["public_sg"]
     }
     public_sg = {
-      ingress_ports_tcp = [22, 80]
+      ingress_ports_tcp = [22]
       allowed_cidr_blocks = ["0.0.0.0/0"]
       allowed_security_groups = ["ansible_sg"]
     }
@@ -58,7 +58,7 @@ module "public_ec2" {
   source = "./modules/ec2"
 
   ami = local.public_ami
-  instance_type = local.instance_type
+  instance_type = local.public_instance_type
   subnet_id = module.vpc.public_subnet_ids[0]
   security_group_id = module.sg.security_group_ids["public_sg"]
   key_name = var.ec2_key_pair_name
